@@ -1,0 +1,66 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Category {
+  DARURAT
+  UMUM
+}
+
+enum Priority {
+  CRITICAL
+  NORMAL
+}
+
+enum Status {
+  PENDING
+  ON_PROGRESS
+  RESOLVED
+}
+
+model Report {
+  id              String   @id @default(cuid())
+  title           String
+  description     String   @db.Text
+  category        Category
+  priority        Priority
+  lat             Float
+  lng             Float
+  status          Status   @default(PENDING)
+  
+  // Field baru untuk form yang lebih lengkap
+  reportCategory  String?  // Kategori Aduan
+  incidentDate    DateTime? // Tanggal Kejadian
+  locationDetail  String?  // Detail Lokasi Kejadian
+  targetOPD       String?  // OPD Tujuan
+  reportType      String?  // Jenis Aduan
+  attachmentUrl   String?  // URL Lampiran
+  
+  // Data Diri Pelapor
+  reporterName    String?
+  reporterEmail   String?
+  reporterPhone   String?
+  reporterGender  String?
+  reporterBirthDate DateTime?
+  reporterAddress String?  @db.Text
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([priority, createdAt])
+  @@index([status])
+}
+
+model Officer {
+  id          String  @id @default(cuid())
+  name        String
+  currentLat  Float
+  currentLng  Float
+  isAvailable Boolean @default(true)
+  
+  @@index([isAvailable])
+}
